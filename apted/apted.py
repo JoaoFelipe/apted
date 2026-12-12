@@ -54,7 +54,6 @@ class APTED(object):
     """Implements APTED algorithm [1,2].
 
     - Optimal strategy with all paths.
-    - Single-node single path function supports currently only unit cost.
     - Two-node single path function not included.
     - \\Delta^L and \\Delta^R based on Zhang and Shasha's algorithm for executing
       left and right paths (as in [3]). If only left and right paths are used

@@ -880,10 +880,10 @@ class Engine(object):
             # min over x under w of rename(v, x) - insert(x)
             cost = t2.sum_cost[w]
             best = delete - max(self.credit[v][w:w + size_w])
-            return min(min(cost, best) + cost, cost + delete)
+            return min(best + cost, cost + delete)
         cost = t1.sum_cost[v]
         best = insert - max([row[w] for row in self.credit[v:v + size_v]])
-        return min(min(cost, best) + cost, cost + insert)
+        return min(best + cost, cost + insert)
 
     # ------------------------------------------------------------------
     # Single path functions for left and right paths
