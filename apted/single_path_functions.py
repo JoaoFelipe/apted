@@ -149,19 +149,24 @@ class SinglePathFunction(object):
         # Array used in the algorithm before [1]. Using it does not change
         # the complexity. TODO: Do not use it [1, Section 8.4].
         self.ft = [0] * (self.max_size + 1)
-        # One of distance arrays to store intermediate distances in spfA.
-        self.q = [vcls() for _ in range(self.max_size)]
-
         size1, size2 = self.current1.size + 1, self.current2.size + 1
         self.delta = apted.delta
-        self.s = [
-            [vcls() for _ in range(size2)]
-            for _ in range(size1)
-        ]
-        self.t = [
-            [vcls() for _ in range(size2)]
-            for _ in range(size2)
-        ]
+        # Distance arrays to store intermediate distances in spfA. For int
+        # values they are built without a call for each zero.
+        if vcls is int:
+            self.q = [0] * self.max_size
+            self.s = [[0] * size2 for _ in range(size1)]
+            self.t = [[0] * size2 for _ in range(size2)]
+        else:
+            self.q = [vcls() for _ in range(self.max_size)]
+            self.s = [
+                [vcls() for _ in range(size2)]
+                for _ in range(size1)
+            ]
+            self.t = [
+                [vcls() for _ in range(size2)]
+                for _ in range(size2)
+            ]
 
         # SPF-side
         self.ald = None

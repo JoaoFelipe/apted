@@ -126,6 +126,42 @@ Note that this approach uses much more memory and we didn't evaluate if it is fa
 the original algorithm for the mapping with huge trees. The execution time for the
 mapping tests were about the same as the original algorithm.
 
+## Performance
+
+For the most common setting, APTED computes the distance, the mapping and the
+`delta` matrix in a fast path (`apted/fast.py`) that gives the same results as the
+general code. It applies when the config keeps `valuecls = int`, the costs are plain
+non-negative `int`s (unit costs, `PerEditOperationConfig` with `int` weights, or a
+custom `Config` that returns `int`s) and the single path functions are the default
+ones. Everything else runs in the general code as before: `float` costs, chained
+configs, custom single path functions, and Python versions that cannot import the
+fast path (it needs `itertools.accumulate`).
+
+The fast path calls `delete` and `insert` for every node and `rename` for every pair
+of nodes before it computes anything, so these functions must depend on their
+arguments only. If yours do not, turn it off:
+```python
+class CustomConfig(Config):
+    fast_path = False
+```
+
+For trees of thousands of nodes, the calls of `rename` become most of the work. When
+many nodes cost the same to rename (the nodes with the same label, for instance), a
+config can say so with `cost_key`, and `rename` is called once per pair of distinct
+keys:
+```python
+class CustomConfig(Config):
+    def rename(self, node1, node2):
+        return 1 if node1.value != node2.value else 0
+
+    def cost_key(self, node):
+        """Nodes with the same value cost the same to rename from or into any node"""
+        return node.value
+```
+
+After the fast path, `apted.delta` is computed when it is first read, and
+`apted.counter` (the number of subproblems of the general code) stays 0.
+
 ## Contributing
 
 Feel free to submit pull resquests to this repository.
