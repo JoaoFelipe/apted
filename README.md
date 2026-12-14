@@ -173,6 +173,18 @@ too much.
 Please, run `python test.py` during your changes to make sure everything is working.
 It is also desirable to use coverage.py to check test coverage: `coverage run test.py`.
 
+### Building releases
+
+Versions are derived from Git tags using setuptools-scm. Build releases from a
+clean checkout at a version tag such as `v1.2.3`, with the full Git history and
+tags available. Commits after a tag produce development versions. Source
+distributions retain their version when built without Git.
+
+Install the build frontend with `python -m pip install build`, then run
+`python -m build` to create a source distribution and wheel. To run the
+packaging tests, also install the build requirements from `pyproject.toml`
+and run `python -m unittest discover -s tests`.
+
 ## Original Authors
 
 - Mateusz Pawlik
