@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=78.1.1", "setuptools-scm>=8.3.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apted"
+dynamic = ["version"]
+description = "APTED algorithm for the Tree Edit Distance"
+readme = "README.md"
+license = "MIT"
+authors = [{name = "Joao Pimentel", email = "joaofelipenp@gmail.com"}]
+keywords = ["APTED", "TED", "tree edit distance"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Build Tools",
+    "Programming Language :: Python :: 2",
+    "Programming Language :: Python :: 2.7",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.4",
+    "Programming Language :: Python :: 3.5",
+    "Programming Language :: Python :: 3.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/JoaoFelipe/apted"
+
+[tool.setuptools.packages.find]
+include = ["apted", "apted.*"]
+
+[tool.setuptools.package-data]
+apted = ["resources/*"]
+
+[tool.distutils.bdist_wheel]
+universal = true
+
+[tool.setuptools_scm]
