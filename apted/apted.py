@@ -54,7 +54,6 @@ class APTED(object):
     """Implements APTED algorithm [1,2].
 
     - Optimal strategy with all paths.
-    - Single-node single path function supports currently only unit cost.
     - Two-node single path function not included.
     - \\Delta^L and \\Delta^R based on Zhang and Shasha's algorithm for executing
       left and right paths (as in [3]). If only left and right paths are used
@@ -396,9 +395,10 @@ class APTED(object):
         tree1, tree2 = data
 
         if tree1.size == 1 or tree2.size == 1:  # Use spf1
-            result = spf1(it1, it2, self.config, tree1, tree2)
-            self.delta[tree1.pre_ltr][tree2.pre_ltr] = result
-            return result
+            # The result is the distance between the two subtrees. delta
+            # keeps the distance between the forests under their roots,
+            # which ted_init has stored for this pair: it must stay there
+            return spf1(it1, it2, self.config, tree1, tree2)
 
         path_id = int(self.delta[tree1.pre_ltr][tree2.pre_ltr])
         node_id = abs(path_id) - 1

@@ -212,11 +212,9 @@ class FastPathCase(unittest.TestCase):
         apted = APTED(tree1, tree2, config)
         distance = apted.compute_edit_distance()
         self.assertIsNone(apted.engine)
-        # The cost of the mapping is not compared with the distance: with
-        # costs that depend on the nodes, the general code gives, for some
-        # trees, a distance above the cost of its own mapping
-        mapping = identities(apted.compute_edit_mapping())
-        return distance, mapping, apted.delta
+        mapping = apted.compute_edit_mapping()
+        self.assertEqual(distance, apted.mapping_cost(mapping))
+        return distance, identities(mapping), apted.delta
 
     def quick(self, expected, tree1, tree2, make_config, label,
               delta_first=False):

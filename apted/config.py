@@ -278,28 +278,16 @@ def meta_chained_config(config_cls):
             value = apted.compute_edit_distance()
             node_1, node_2 = apted.it1.node_info, apted.it2.node_info
             if apted.mapping is None:
-                result = set()
-                rem_list = set()
-                for pair in value.chain:
-                    if pair[0] == "R":
-                        for rem_pair in pair[1]:
-                            try:
-                                result.remove(rem_pair)
-                            except KeyError:
-                                rem_list.add(rem_pair)
-                    elif pair not in rem_list:
-                        result.add(pair)
-                    else:
-                        rem_list.remove(pair)
-
-                mapping = []
-                for id1, id2 in result:
-                    mapping.append((
+                # The operations whose costs add up to the distance. One
+                # that the differences took out counts 0 times
+                apted.mapping = [
+                    (
                         getattr(node_1.get(id1), 'node', None),
                         getattr(node_2.get(id2), 'node', None)
-                    ))
-
-                apted.mapping = mapping
+                    )
+                    for (id1, id2), times in value.operations().items()
+                    if times
+                ]
 
             return apted.mapping
 

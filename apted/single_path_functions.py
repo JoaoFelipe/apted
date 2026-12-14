@@ -24,8 +24,6 @@
 """Single path functions implementations"""
 from __future__ import (absolute_import, division)
 
-from itertools import chain
-
 LEFT, RIGHT, INNER = 0, 1, 2
 
 
@@ -99,10 +97,14 @@ def sub_spf1(ni, subtree1, subtree2, op, calculate):
     # pylint: disable=too-many-arguments
     cost = subtree2.sum_cost
     max_cost = cost + op
-    min_ren_minus_op = min(chain([cost], [
+    # The least over the nodes that the single node can be paired with.
+    # The Java implementation starts this minimum at cost: when no node is
+    # below it, the result is 2 * cost, which is the cost of no mapping.
+    # max_cost already stands for pairing the single node with no node
+    min_ren_minus_op = min([
         calculate(subtree1, info)
         for _, info in ni.preorder_ltr(subtree2)
-    ]))
+    ])
     return min(min_ren_minus_op + cost, max_cost)
 
 

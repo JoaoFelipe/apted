@@ -28,11 +28,18 @@
 from __future__ import (absolute_import, division)
 
 from collections import deque
-from itertools import chain
 
 
 class ChainedValue(object):
-    """Represents a chained value"""
+    """Represents a chained value: a cost, and the edit operations whose
+    costs add up to it
+
+    chain is a list of operations, each one a pair of node ids, as a chained
+    config creates its costs; or, for a sum or a difference, a tuple with
+    the chains of the two operands and the sign of the second one (1 or -1).
+    A chain is never changed: the values that a value is an operand of share
+    its chain, and operations() reads it as many times as asked
+    """
     # pylint: disable=too-few-public-methods
 
     def __init__(self, value=0, chain_=None):
@@ -45,21 +52,35 @@ class ChainedValue(object):
         elif not other.chain:
             chain_ = self.chain
         else:
-            chain_ = chain(self.chain, other.chain)
+            chain_ = (self.chain, other.chain, 1)
         return ChainedValue(self.value + other.value, chain_)
 
     def __sub__(self, other):
-        chain_ = [("R", other.chain)]
-        if self.chain:
-            chain_ = chain(self.chain, chain_)
-        return ChainedValue(
-            self.value - other.value, chain(self.chain, chain_)
-        )
+        chain_ = self.chain
+        if other.chain:
+            chain_ = (chain_, other.chain, -1)
+        return ChainedValue(self.value - other.value, chain_)
 
     def __neg__(self):
-        return ChainedValue(
-            -self.value, [("R", self.chain)]
-        )
+        return ChainedValue(-self.value, ([], self.chain, -1))
+
+    def operations(self):
+        """Returns a dict from each operation of the chain to the times its
+        cost is in the value: once for each sum that brought it, less once
+        for each difference that took it out. An operation that came twice
+        and left once is still there once"""
+        times = {}
+        pending = [(self.chain, 1)]
+        while pending:
+            chain_, sign = pending.pop()
+            if isinstance(chain_, tuple):
+                first, second, second_sign = chain_
+                pending.append((second, sign * second_sign))
+                pending.append((first, sign))
+            else:
+                for operation in chain_:
+                    times[operation] = times.get(operation, 0) + sign
+        return times
 
     def __bool__(self):
         return bool(self.value)

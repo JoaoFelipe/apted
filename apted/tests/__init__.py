@@ -29,3 +29,6 @@ from .test_correctness import *
 from .test_per_edit_operation_correctness import *
 from .test_chained import *
 from .test_fast_path import *
+from .test_node_costs import *
+from .test_single_node import *
+from .test_chained_mapping import *

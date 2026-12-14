@@ -755,14 +755,12 @@ class Engine(object):
         size_v, size_w = t1.size[v], t2.size[w]
         key = (t1.cls[v], t2.cls[w])
         if size_v == 1 or size_w == 1:
+            # S keeps the credit of the pair, which stands for the distance
+            # between the forests under the two nodes: the distance between
+            # the two subtrees does not go there
             result = self.memo1.get(key)
             if result is None:
                 result = self.memo1[key] = self.spf1(v, w)
-            # As the general code does: the distance of the trees, in the
-            # place of the distance of the forests under their roots
-            self.S[v][w] = (
-                self.off1[v] + self.off2[w] + self.credit[v][w] - result
-            )
             return result
 
         known = self.memo.get(key)
@@ -882,10 +880,10 @@ class Engine(object):
             # min over x under w of rename(v, x) - insert(x)
             cost = t2.sum_cost[w]
             best = delete - max(self.credit[v][w:w + size_w])
-            return min(min(cost, best) + cost, cost + delete)
+            return min(best + cost, cost + delete)
         cost = t1.sum_cost[v]
         best = insert - max([row[w] for row in self.credit[v:v + size_v]])
-        return min(min(cost, best) + cost, cost + insert)
+        return min(best + cost, cost + insert)
 
     # ------------------------------------------------------------------
     # Single path functions for left and right paths
