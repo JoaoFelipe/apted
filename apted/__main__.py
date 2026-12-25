@@ -123,7 +123,9 @@ def main():
     if namespace.trees:
         tree1, tree2 = map(Tree.from_text, namespace.trees)
     elif namespace.files:
-        tree1, tree2 = map(lambda x: Tree.from_text(x.read()), namespace.files)
+        tree1, tree2 = map(
+            lambda x: Tree.from_text(x.read().strip()), namespace.files
+        )
 
     apted = APTED(tree1, tree2)
     time1 = time.time()
